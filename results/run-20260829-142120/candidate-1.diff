@@ -1,0 +1,42 @@
+diff --git a/gradebook.py b/gradebook.py
+index d8e35f5..cc1110a 100644
+--- a/gradebook.py
++++ b/gradebook.py
+@@ -48,7 +48,7 @@ class GradeBook:
+         if student is None or not student.grades:
+             return None
+ 
+-        return min(student.grades)  # BUG
++        return max(student.grades)
+ 
+     def get_lowest_grade(self, student_id):
+         student = self.get_student(student_id)
+@@ -56,7 +56,7 @@ class GradeBook:
+         if student is None or not student.grades:
+             return None
+ 
+-        return max(student.grades)  # BUG
++        return min(student.grades)
+ 
+     def get_passing(self, student_id):
+         student = self.get_student(student_id)
+diff --git a/student.py b/student.py
+index bd71139..cf28098 100644
+--- a/student.py
++++ b/student.py
+@@ -21,13 +21,13 @@ class Student:
+         if not self.grades:
+             return None
+ 
+-        return min(self.grades)  # BUG
++        return max(self.grades)
+ 
+     def lowest_grade(self):
+         if not self.grades:
+             return None
+ 
+-        return max(self.grades)  # BUG
++        return min(self.grades)
+ 
+     def grade_count(self):
+         return len(self.grades)

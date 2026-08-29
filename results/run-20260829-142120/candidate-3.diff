@@ -1,0 +1,56 @@
+diff --git a/gradebook.py b/gradebook.py
+index d8e35f5..b1be22e 100644
+--- a/gradebook.py
++++ b/gradebook.py
+@@ -48,7 +48,7 @@ class GradeBook:
+         if student is None or not student.grades:
+             return None
+ 
+-        return min(student.grades)  # BUG
++        return sorted(student.grades)[-1]
+ 
+     def get_lowest_grade(self, student_id):
+         student = self.get_student(student_id)
+@@ -56,7 +56,7 @@ class GradeBook:
+         if student is None or not student.grades:
+             return None
+ 
+-        return max(student.grades)  # BUG
++        return sorted(student.grades)[0]
+ 
+     def get_passing(self, student_id):
+         student = self.get_student(student_id)
+@@ -119,4 +119,4 @@ class GradeBook:
+             for student in self.students.values()
+             if student.grades
+             and sum(student.grades) / len(student.grades) < 50
+-        ]
+\ No newline at end of file
++        ]
+diff --git a/student.py b/student.py
+index bd71139..3b67661 100644
+--- a/student.py
++++ b/student.py
+@@ -21,13 +21,13 @@ class Student:
+         if not self.grades:
+             return None
+ 
+-        return min(self.grades)  # BUG
++        return sorted(self.grades)[-1]
+ 
+     def lowest_grade(self):
+         if not self.grades:
+             return None
+ 
+-        return max(self.grades)  # BUG
++        return sorted(self.grades)[0]
+ 
+     def grade_count(self):
+         return len(self.grades)
+@@ -60,4 +60,4 @@ class Student:
+             f"name={self.name!r}, "
+             f"grades={self.grades}"
+             f")"
+-        )
+\ No newline at end of file
++        )
