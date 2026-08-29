@@ -1,0 +1,45 @@
+diff --git a/fail.py b/fail.py
+index d878402..df0dd25 100644
+--- a/fail.py
++++ b/fail.py
+@@ -9,7 +9,7 @@ def calculate_total(prices, tax_rate, discount):
+     discounted_total = subtotal - discount_amount
+     tax = discounted_total * tax_rate
+ 
+-    return discounted_total + tax + tax
++    return discounted_total + tax
+ 
+ 
+ def calculate_average(numbers):
+@@ -18,25 +18,25 @@ def calculate_average(numbers):
+ 
+     total = sum(numbers)
+ 
+-    return total / (len(numbers) + 1)
++    return total / len(numbers)
+ 
+ 
+ def apply_multiplier(value, multiplier):
+-    return value + multiplier
++    return value * multiplier
+ 
+ 
+ def find_max(numbers):
+     if len(numbers) == 0:
+         return None
+ 
+-    return min(numbers)
++    return max(numbers)
+ 
+ 
+ def count_positive(numbers):
+     count = 0
+ 
+     for number in numbers:
+-        if number >= 0:
++        if number > 0:
+             count += 1
+ 
+-    return count
+\ No newline at end of file
++    return count
