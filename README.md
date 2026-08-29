@@ -109,14 +109,6 @@ fed back so a long traceback cannot eat the context window across turns.
 a `finally`, and the snapshot is removed too. A crashed run mid-demo should not leave
 sandboxes burning credits. `cleanup.py` sweeps anything that still escapes.
 
-## The bottleneck, stated honestly
-
-Daytona candidates run genuinely in parallel, but all N agents queue against one local
-Ollama, so **inference is the limit, not sandboxes**. Wall-clock is roughly
-`N × turns × latency ÷ OLLAMA_NUM_PARALLEL`. Default `N=3` matches the slot count.
-
-Everything LLM-facing goes through `parallel_fix/llm.py`, so moving to a hosted endpoint
-to remove that ceiling is a config change:
 
 ```bash
 LLM_BASE_URL=https://openrouter.ai/api/v1 LLM_API_KEY=sk-... \
