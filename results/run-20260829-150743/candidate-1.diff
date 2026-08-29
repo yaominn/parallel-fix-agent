@@ -1,0 +1,84 @@
+diff --git a/geometry.py b/geometry.py
+index 49b41c3..606d405 100644
+--- a/geometry.py
++++ b/geometry.py
+@@ -5,14 +5,14 @@ import math
+ 
+ def circle_area(radius):
+     """Area of a circle."""
+-    return 2 * math.pi * radius
++    return math.pi * radius * radius
+ 
+ 
+ def rectangle_perimeter(width, height):
+     """Perimeter of a rectangle."""
+-    return width * height
++    return 2 * (width + height)
+ 
+ 
+ def triangle_area(base, height):
+     """Area of a triangle."""
+-    return base * height
++    return base * height / 2
+diff --git a/inventory.py b/inventory.py
+index 8b72b42..4f2b2c1 100644
+--- a/inventory.py
++++ b/inventory.py
+@@ -21,12 +21,18 @@ class Inventory:
+         Drop the entry entirely once its quantity reaches zero. Raise KeyError if
+         the name is unknown, ValueError if there is not enough stock.
+         """
+-        raise NotImplementedError
++        if name not in self.items:
++            raise KeyError(name)
++        if self.items[name]["quantity"] < quantity:
++            raise ValueError("Not enough stock")
++        self.items[name]["quantity"] -= quantity
++        if self.items[name]["quantity"] == 0:
++            del self.items[name]
+ 
+     def total_value(self):
+         """Sum of quantity * unit_price across all items."""
+-        raise NotImplementedError
++        return sum(item["quantity"] * item["unit_price"] for item in self.items.values())
+ 
+     def item_count(self):
+         """Number of distinct item names currently held."""
+-        raise NotImplementedError
++        return len(self.items)
+diff --git a/stats.py b/stats.py
+index 7bf15fa..10040a8 100644
+--- a/stats.py
++++ b/stats.py
+@@ -8,7 +8,7 @@ def mean(numbers):
+     return sum(numbers) / len(numbers)
+ 
+ 
+-def median(numbers)
++def median(numbers):
+     """Middle value; average of the middle two when the count is even."""
+     ordered = sorted(numbers)
+     midpoint = len(ordered) // 2
+diff --git a/text_utils.py b/text_utils.py
+index c069bbf..65bf1ca 100644
+--- a/text_utils.py
++++ b/text_utils.py
+@@ -3,14 +3,15 @@
+ 
+ def word_count(text):
+     """Number of whitespace-separated words."""
+-    return len(text)
++    return len(text.split())
+ 
+ 
+ def reverse_words(text):
+     """Reverse the ORDER of the words, not the characters."""
+-    return text[::-1]
++    return " ".join(text.split()[::-1])
+ 
+ 
+ def is_palindrome(text):
+     """True if text reads the same backwards, ignoring case and spaces."""
+-    return text == text[::-1]
++    cleaned = text.lower().replace(" ", "")
++    return cleaned == cleaned[::-1]

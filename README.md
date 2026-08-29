@@ -39,11 +39,31 @@ ollama pull ornith:9b-q8_0
 OLLAMA_NUM_PARALLEL=3 ollama serve
 ```
 
+Keep `-n` at or below `OLLAMA_NUM_PARALLEL`; inference is the bottleneck, and extra
+candidates just queue behind it.
+
+<details>
+<summary>Using a hosted model instead</summary>
+
+Every request goes through `parallel_fix/llm.py`, which speaks the OpenAI wire format,
+so switching providers is environment variables rather than a code change:
+
+```bash
+# in .env
+LLM_BASE_URL=https://api.openai.com/v1
+LLM_API_KEY=sk-...
+LLM_MODEL=gpt-4o
+```
+
+Any OpenAI-compatible endpoint works the same way (OpenRouter, Together, vLLM).
+</details>
+
 ## Run
 
 ```bash
 .venv/bin/python run.py --seed-demo                 # bundled demo repo
 .venv/bin/python run.py --repo https://github.com/user/proj   # any public repo
+.venv/bin/python run.py --local ~/some/broken/repo  # a local directory
 .venv/bin/python run.py --seed-demo -n 5            # 5 candidates
 
 .venv/bin/python cleanup.py --list                  # leak check
@@ -65,10 +85,21 @@ demo that lands and one that times out.
 > STARTED and STOPPED states, so it is a tier limit, not a retryable error. If your
 > account has forking enabled, swapping `_fan_out()` to use it is a few lines.
 
-**Strategy distinctness is enforced in the prompt.** N near-identical strategies produce
-N near-identical diffs, which makes the whole system an expensive way to run one agent.
-The planner is pushed to diverge on substance — fix at the call site vs. in the helper
-vs. at the data definition; repair the logic vs. replace it with a stdlib approach.
+**Strategy distinctness is enforced in the prompt, and verified in the report.** N
+near-identical strategies produce N near-identical diffs, which makes the whole system an
+expensive way to run one agent. The planner is pushed to diverge on substance — fix at the
+call site vs. in the helper vs. at the data definition; repair the logic vs. replace it
+with a stdlib approach.
+
+Agents don't always obey. So the report counts **unique patches**, not candidates: each
+diff is fingerprinted on its `+`/`-` content (ignoring blob hashes and line numbers), and
+a candidate that reproduces an earlier patch is marked as a duplicate. A run that reports
+`3/3 green | 1 unique patch` explored one solution, not three — and now says so.
+
+**A baseline that never ran is not a bug to fix.** Only pytest exit 1 means real test
+failures. Exit 2-5 mean the suite was interrupted, errored, or collected nothing — a
+dependency or config problem — so the run stops and reports the cause instead of sending
+agents to "repair" code that was never exercised.
 
 **Built for a small local model.** Malformed tool-call arguments are handed back to the
 model as the tool result so it can self-correct; pytest output is truncated before being
